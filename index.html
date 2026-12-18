@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Scan arabe vers texte</title>
+<meta name="description" content="Convertit un PDF arabe scanné en fichier texte, directement dans le navigateur. Gratuit, sans compte, rien n'est envoyé.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c3a9e'/%3E%3Cpath d='M8 10h16M8 16h16M14 22h10' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400-normal.woff2)}
+@font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(fonts/readex-pro-latin-400-normal.woff2)}
+@font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url(fonts/readex-pro-latin-500-normal.woff2)}
+@font-face{font-family:"Readex Pro";font-weight:700;font-display:swap;src:url(fonts/readex-pro-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4c567c,#aab4dc);--line:light-dark(#c9d1ee,#34407a);--field:light-dark(#fff,#141c45);--cobalt:light-dark(#1c3a9e,#1c3a9e);--aqua:light-dark(#d3f1f2,#123f55);--red:light-dark(#c62a1c,#ff8a7c);--blue:light-dark(#1c3a9e,#9db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+button,.btn{font:500 16px/1.2 "Readex Pro",system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2bb3c0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1c3a9e;color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 40px;align-items:center}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 10px;font-weight:700;text-wrap:balance}
+header p{margin:0;max-width:46ch;color:#dfe6ff}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:150px;padding:20px;border:2px dashed #8fd9de;border-radius:10px;background:#16307f;cursor:pointer}
+#drop.over{background:#0f7f8b}
+#drop:focus-within{outline:3px solid #2bb3c0;outline-offset:3px}
+#drop strong{font-size:20px;font-weight:700}
+#drop span{color:#dfe6ff;font-size:15px;overflow-wrap:anywhere}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr)}#drop{min-height:112px}}
+</style>
+<header class="band"><div class="in">
+  <div>
+    <h1>Scan arabe vers texte</h1>
+    <p>Dépose un PDF fait d'images : tu récupères le texte arabe en .txt. Gratuit, sans compte, et ton PDF ne quitte pas ton appareil.</p>
+  </div>
+  <label id="drop"><input id="file" type="file" accept="application/pdf,.pdf">
+    <strong id="dropT">Choisir un PDF</strong><span id="dropS">ou le glisser ici</span></label>
+</div></header>
+
+<style>
+#bar{background:var(--aqua)}
+#bar .in{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+#bar.band{padding-block:16px}
+#bar label{display:flex;align-items:center;gap:8px}
+#from,#to{font:16px "Readex Pro",system-ui,sans-serif;width:84px;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+#voy{width:22px;height:22px;accent-color:#1c3a9e;flex:none}
+#bar label{min-height:44px}
+#prog{flex:1 1 220px}
+#prog div{height:10px;border-radius:5px;background:var(--field);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+#prog span{font-size:14px}
+#msg{margin:0;flex-basis:100%;font-weight:500;color:var(--red)}
+</style>
+<section id="bar" class="band" hidden><div class="in">
+  <label for="from">Pages <input id="from" type="number" inputmode="numeric" min="1"></label>
+  <label for="to">à <input id="to" type="number" inputmode="numeric" min="1"></label>
+  <label for="voy"><input id="voy" type="checkbox">Livre entièrement vocalisé</label>
+  <button id="go" class="main">Lancer la lecture</button>
+  <button id="stop" hidden>Arrêter</button>
+  <div id="prog"><span id="count"></span><div><i id="fill"></i></div></div>
+  <p id="msg" role="status" hidden></p>
+</div></section>
+
+<style>
+#chips{display:flex;flex-wrap:wrap;gap:6px;max-height:156px;overflow-y:auto;padding:4px;margin:0 -4px 16px}
+#chips button{min-width:48px;padding:6px 8px;font-size:15px;border-color:var(--line);color:var(--ink);background:var(--field)}
+#chips button[data-s=done]{background:var(--aqua);border-color:#2bb3c0}
+#chips button[data-s=run]{border-color:var(--blue);border-style:dashed;color:var(--blue)}
+#chips button[data-s=error]{border-color:var(--red);color:var(--red)}
+#chips button[aria-current=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.pane{display:flex;flex-direction:column}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;min-height:48px;margin-bottom:8px}
+h2{font-size:18px;margin:0}
+.head div{display:flex;gap:8px}
+.head button{padding:8px 14px;font-size:15px}
+#scan{height:min(72vh,760px);min-height:380px;overflow:auto;background:#4a5378;border-radius:8px;padding:14px;display:grid;place-items:start center}
+#scan canvas{width:100%;height:auto;display:block;background:#fff}
+#demo{background:#f3f2ee;color:#26242a;width:100%;max-width:440px;padding:9% 10% 12%;direction:rtl;font:21px/1.95 Amiri,serif;transform:rotate(-.7deg);box-shadow:8px 8px 0 #353d61;text-align:justify}
+#demo b{display:block;text-align:center;font-size:29px;line-height:1.6}
+#demo i{display:block;text-align:center;font-style:normal;margin-top:22px;border-top:1px solid #77737c}
+#txt{width:100%;height:min(72vh,760px);min-height:380px;resize:vertical;padding:18px 20px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:23px/1.9 Amiri,"Noto Naskh Arabic","Geeza Pro",serif}
+#note{margin:8px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:640px){.panes{grid-template-columns:minmax(0,1fr)}#scan,#txt{height:56vh;min-height:320px}}
+</style>
+<main class="band"><div class="in">
+  <div id="chips" aria-label="Pages du PDF" hidden></div>
+  <div class="panes">
+    <section class="pane"><div class="head"><h2 id="scanT">Exemple : la page scannée</h2>
+      <div id="nav" hidden><button id="prev" aria-label="Page précédente">Préc.</button><button id="next" aria-label="Page suivante">Suiv.</button></div></div>
+      <div id="scan" tabindex="0" aria-label="Page scannée"><div id="demo" lang="ar"><b>كتاب الطهارة</b>المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.<i>٣</i></div></div>
+    </section>
+    <section class="pane"><div class="head"><h2>Le texte récupéré</h2>
+      <div id="acts" hidden><button id="redo">Relire la page</button></div></div>
+      <textarea id="txt" dir="rtl" lang="ar" spellcheck="false" readonly aria-label="Texte de la page">كتاب الطهارة
+
+المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.
+
+٣</textarea>
+      <p id="note">Exemple. Ton PDF prendra sa place.</p>
+    </section>
+  </div>
+</div></main>
+
+<style>
+footer{background:#1c3a9e;color:#fff}
+footer .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+footer label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+footer input{width:22px;height:22px;accent-color:#2bb3c0;flex:none}
+footer button,footer button.main{background:#fff;border-color:#fff;color:#1c3a9e}
+footer #copy{background:transparent;color:#fff}
+footer .r{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+footer p{flex-basis:100%;margin:0;color:#dfe6ff;font-size:15px;max-width:80ch}
+@media(max-width:640px){footer .r{margin-left:0}}
+</style>
+<footer class="band"><div class="in">
+  <label for="sep"><input id="sep" type="checkbox" checked>Numéro de page du PDF avant chaque page</label>
+  <label for="join"><input id="join" type="checkbox">Recoller les lignes en paragraphes</label>
+  <label for="bare"><input id="bare" type="checkbox">Enlever les voyelles (tachkîl)</label>
+  <div class="r"><button id="copy" disabled>Copier tout</button><button id="save" class="main" disabled>Télécharger le .txt</button></div>
+  <p id="out" role="status">La lecture est automatique et fait des erreurs, surtout sur les textes vocalisés. Vérifie sur le scan avant de citer un verset, un hadith ou un chiffre.</p>
+</div></footer>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/tesseract.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const HERE = new URL('.', location.href).href;
+// Modèle affiné pour l'arabe imprimé (Amiri, Traditional Arabic, Sakkal Majalla, Scheherazade), 9 Mo, gardé en cache.
+const MODEL = 'https://raw.githubusercontent.com/Shreeshrii/tessdata_arabic/731b3c702f5e6a20aa72d52320c4c459cd7e16bf';
+let pdf = null;      // document pdf.js ouvert
+let doc = null;      // {key, name, total, from, to, pages:{n:{s,text,note}}} : ce qui est enregistré
+let cur = 1;         // page affichée
+let run = null;      // {ctl, follow, stop} pendant une lecture
+let drawing = 0;
+
+/* ---------- Sauvegarde dans ce navigateur ---------- */
+const dbp = new Promise(res => {
+  try {
+    const r = indexedDB.open('scan-arabe-libre', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('file'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = r.onblocked = () => res(null);
+  } catch { res(null); }
+});
+const store = async (name, mode, fn) => {
+  const db = await dbp;
+  if (!db) return null;
+  return new Promise(res => {
+    try {
+      const t = db.transaction(name, mode), q = fn(t.objectStore(name));
+      t.oncomplete = () => res(q.result);
+      t.onerror = t.onabort = () => res(null);
+    } catch { res(null); }
+  });
+};
+const keep = () => doc && store('docs', 'readwrite', s => s.put(JSON.parse(JSON.stringify(doc)), doc.key));
+let timer;
+const keepSoon = () => { clearTimeout(timer); timer = setTimeout(keep, 400); };
+
+/* ---------- Ouverture du PDF ---------- */
+const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
+const page = n => doc.pages[n] || (doc.pages[n] = {s: '', text: '', note: ''});
+
+async function open(file, fresh) {
+  if (run) run.ctl.abort();
+  say('');
+  $('dropT').textContent = 'Ouverture…';
+  $('dropS').textContent = file.name;
+  try {
+    if (!window.pdfjsLib) throw {name: 'NoLib'};
+    pdfjsLib.GlobalWorkerOptions.workerSrc = HERE + 'vendor/pdf.worker.min.js';
+    const next = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
+    if (pdf) pdf.destroy();
+    pdf = next;
+  } catch (e) {
+    $('dropT').textContent = 'Choisir un autre PDF';
+    $('dropS').textContent = e.name === 'PasswordException' ? 'Ce PDF est protégé par un mot de passe : enlève-le, puis réessaie.'
+      : e.name === 'NoLib' ? "Le lecteur de PDF n'a pas chargé : recharge la page."
+      : "Ce fichier n'a pas pu être ouvert comme PDF.";
+    return;
+  }
+  const key = file.name + '|' + file.size;
+  doc = await store('docs', 'readonly', s => s.get(key)) || {key, name: file.name, total: pdf.numPages, from: 1, to: pdf.numPages, pages: {}};
+  for (const p of Object.values(doc.pages)) if (p.s === 'run') p.s = '';
+  if (fresh) store('file', 'readwrite', s => s.put(file, 'last'));
+  keep();
+  $('dropT').textContent = doc.name;
+  $('dropS').textContent = doc.total + (doc.total > 1 ? ' pages' : ' page') + '. Clique ou glisse pour changer de PDF.';
+  $('from').max = $('to').max = doc.total;
+  $('from').value = doc.from; $('to').value = doc.to; $('voy').checked = !!doc.voy;
+  for (const id of ['bar', 'chips', 'nav', 'acts']) $(id).hidden = false;
+  $('chips').innerHTML = Array.from({length: doc.total}, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('');
+  show(doc.from);
+  status();
+}
+$('file').onchange = e => { const f = e.target.files[0]; if (f) open(f, true); e.target.value = ''; };
+for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, e => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', t === 'dragover');
+  if (t === 'drop' && e.dataTransfer.files[0]) open(e.dataTransfer.files[0], true);
+});
+
+/* ---------- Affichage ---------- */
+async function draw(n, width) {
+  const p = await pdf.getPage(n), v = p.getViewport({scale: 1});
+  const big = Math.min(width / v.width, 9000 / v.height);
+  const vp = p.getViewport({scale: big}), c = document.createElement('canvas');
+  c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const x = c.getContext('2d', {willReadFrequently: true});
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  await p.render({canvasContext: x, viewport: vp}).promise;
+  p.cleanup();
+  return c;
+}
+async function show(n) {
+  cur = Math.max(1, Math.min(doc.total, n));
+  $('scanT').textContent = 'Page ' + cur + ' sur ' + doc.total;
+  $('prev').disabled = cur === 1; $('next').disabled = cur === doc.total;
+  text(); chips();
+  $('chips').querySelector('[aria-current=true]')?.scrollIntoView({block: 'nearest'});
+  const mine = ++drawing;
+  try {
+    const c = await draw(cur, 1200);
+    if (mine === drawing) { $('scan').replaceChildren(c); $('scan').scrollTop = 0; }
+  } catch {
+    if (mine === drawing) $('scan').textContent = "Cette page du PDF ne s'affiche pas.";
+  }
+}
+function text() {
+  const p = page(cur), t = $('txt');
+  if (t.value !== p.text) t.value = p.text;
+  t.readOnly = p.s !== 'done';
+  t.placeholder = p.s === 'run' ? 'Lecture en cours…' : p.s === 'done' ? 'Page sans texte' : 'Page pas encore lue';
+  $('note').textContent = p.note || (p.s === 'done' ? 'Tu peux corriger ici, c’est enregistré dans ce navigateur.' : p.s === 'run' ? 'Lecture de cette page.' : '');
+  $('redo').textContent = p.s ? 'Relire la page' : 'Lire cette page';
+  $('redo').disabled = !!run;
+}
+function chips() {
+  for (const b of $('chips').children) {
+    const s = doc.pages[b.dataset.n]?.s || '';
+    b.dataset.s = s;
+    b.setAttribute('aria-current', +b.dataset.n === cur);
+    b.setAttribute('aria-label', 'Page ' + b.dataset.n + {done: ', lue', run: ', en cours', error: ', échec'}[s] || '');
+  }
+}
+const range = () => {
+  const c = (v, d) => Math.max(1, Math.min(doc.total, parseInt(v) || d));
+  const a = c($('from').value, 1), b = c($('to').value, doc.total);
+  return Array.from({length: Math.abs(b - a) + 1}, (_, i) => Math.min(a, b) + i);
+};
+const doneList = () => Object.keys(doc?.pages || {}).map(Number).filter(n => doc.pages[n].s === 'done').sort((a, b) => a - b);
+function status() {
+  const r = range(), d = r.filter(n => doc.pages[n]?.s === 'done').length, left = r.length - d;
+  $('count').textContent = d + ' sur ' + r.length + (r.length > 1 ? ' pages lues' : ' page lue');
+  $('fill').style.width = 100 * d / r.length + '%';
+  $('go').hidden = !!run; $('stop').hidden = !run;
+  $('go').disabled = !left;
+  $('go').textContent = !left ? 'Tout est lu' : d ? 'Continuer la lecture' : 'Lancer la lecture';
+  $('from').disabled = $('to').disabled = $('voy').disabled = !!run;
+  $('save').disabled = $('copy').disabled = !doneList().length;
+  chips(); text();
+}
+$('from').onchange = $('to').onchange = () => {
+  const r = range();
+  doc.from = $('from').value = r[0]; doc.to = $('to').value = r.at(-1);
+  keep(); status();
+};
+$('voy').onchange = () => { doc.voy = $('voy').checked; keep(); };
+$('chips').onclick = e => { const n = +e.target.dataset.n; if (n) { if (run) run.follow = false; show(n); } };
+$('prev').onclick = () => { if (run) run.follow = false; show(cur - 1); };
+$('next').onclick = () => { if (run) run.follow = false; show(cur + 1); };
+$('txt').oninput = () => { if (doc && page(cur).s === 'done') { page(cur).text = $('txt').value; keepSoon(); } };
+
+/* ---------- Découpe : coupe dans un blanc, jamais dans une ligne ---------- */
+function quiet(c, axis, lo, hi) {
+  const len = axis === 'y' ? c.height : c.width, side = axis === 'y' ? c.width : c.height;
+  const a = Math.round(len * lo), n = Math.round(len * (hi - lo));
+  const d = axis === 'y' ? c.getContext('2d').getImageData(0, a, side, n).data : c.getContext('2d').getImageData(a, 0, n, side).data;
+  const v = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0, q = 0, k = 0;
+    for (let j = 0; j < side; j += 2) {
+      const o = 4 * (axis === 'y' ? i * side + j : j * n + i), g = d[o + 1];
+      s += g; q += g * g; k++;
+    }
+    v[i] = q / k - (s / k) ** 2;             // variance : faible sur un blanc, même jauni ou ombré
+  }
+  const w = Math.max(2, Math.round(len * .004));
+  let best = n >> 1, low = Infinity;
+  for (let i = w; i < n - w; i++) {
+    let s = 0;
+    for (let j = -w; j <= w; j++) s += v[i + j];
+    s *= 1 + .3 * Math.abs(i / n - .5);      // à égalité, reste près du milieu
+    if (s < low) { low = s; best = i; }
+  }
+  return a + best;
+}
+// Aplatit le fond : papier jauni, ombre de la reliure, éclairage inégal
+function flatten(c) {
+  const B = 24, w = Math.ceil(c.width / B), h = Math.ceil(c.height / B);
+  const x = c.getContext('2d', {willReadFrequently: true}), img = x.getImageData(0, 0, c.width, c.height), d = img.data;
+  const g = new Uint8ClampedArray(c.width * c.height);
+  for (let i = 0; i < g.length; i++) g[i] = (d[4 * i] * 77 + d[4 * i + 1] * 150 + d[4 * i + 2] * 29) >> 8;
+  let bg = new Float32Array(w * h);
+  const hist = new Uint16Array(256);
+  for (let by = 0; by < h; by++) for (let bx = 0; bx < w; bx++) {       // papier = 85e centile du bloc
+    hist.fill(0);
+    let k = 0;
+    for (let y = by * B; y < Math.min(c.height, by * B + B); y += 2) for (let q = bx * B; q < Math.min(c.width, bx * B + B); q += 2) { hist[g[y * c.width + q]]++; k++; }
+    let v = 255, left = k * .15;
+    while (v > 0 && (left -= hist[v]) > 0) v--;
+    bg[by * w + bx] = v;
+  }
+  for (const pick of [Math.max, null]) {                                  // comble les gros titres, puis lisse
+    const o = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) {
+      let m = 0, s = 0, k = 0;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+        const yy = y + a, qq = q + b;
+        if (yy < 0 || qq < 0 || yy >= h || qq >= w) continue;
+        const v = bg[yy * w + qq]; m = Math.max(m, v); s += v; k++;
+      }
+      o[y * w + q] = pick ? m : s / k;
+    }
+    bg = o;
+  }
+  for (let y = 0; y < c.height; y++) {
+    const fy = Math.max(0, Math.min(h - 1.001, y / B - .5)), y0 = fy | 0, ty = fy - y0, y1 = Math.min(h - 1, y0 + 1);
+    for (let q = 0; q < c.width; q++) {
+      const fx = Math.max(0, Math.min(w - 1.001, q / B - .5)), x0 = fx | 0, tx = fx - x0, x1 = Math.min(w - 1, x0 + 1);
+      const p = (bg[y0 * w + x0] * (1 - tx) + bg[y0 * w + x1] * tx) * (1 - ty) + (bg[y1 * w + x0] * (1 - tx) + bg[y1 * w + x1] * tx) * ty;
+      const i = y * c.width + q;
+      d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = p < 40 ? g[i] : Math.min(255, g[i] * 245 / p);
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+async function pieces(n) {
+  const v = (await pdf.getPage(n)).getViewport({scale: 1});
+  const spread = v.width > v.height * 1.15;                  // livre ouvert : deux pages par scan
+  const c = await draw(n, spread ? 3200 : 1700);
+  if (!spread) return [flatten(c)];
+  const g = quiet(c, 'x', .45, .55);
+  return [[g, c.width - g], [0, g]].map(([x, w]) => {         // page de droite d'abord
+    const o = document.createElement('canvas');
+    o.width = w; o.height = c.height;
+    o.getContext('2d').drawImage(c, x, 0, w, c.height, 0, 0, w, c.height);
+    return flatten(o);
+  });
+}
+
+/* ---------- Lecture par Tesseract, dans ce navigateur ---------- */
+let pool = [], poolKind = '';
+const prep = k => { if (run) $('count').textContent = 'Préparation du lecteur… ' + Math.round(100 * k) + ' %'; };
+const SPECIAL = 'ara-Scheherazade';
+// Cache de tesseract.js (idb-keyval) : on y range le modèle nous-mêmes, pour avoir la progression et une vraie erreur réseau
+const kv = (mode, fn) => new Promise(res => {
+  try {
+    const r = indexedDB.open('keyval-store', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('keyval');
+    r.onerror = r.onblocked = () => res(null);
+    r.onsuccess = () => {
+      try {
+        const t = r.result.transaction('keyval', mode), q = fn(t.objectStore('keyval'));
+        t.oncomplete = () => { r.result.close(); res(q.result); };
+        t.onerror = t.onabort = () => { r.result.close(); res(null); };
+      } catch { r.result.close(); res(null); }
+    };
+  } catch { res(null); }
+});
+async function hasModel() {                   // false si injoignable : on prend alors le modèle local
+  const key = './' + SPECIAL + '.traineddata', size = 9225090;
+  if (await kv('readonly', s => s.count(key))) return true;
+  try {
+    const ctl = new AbortController();
+    let idle = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(MODEL + '/' + SPECIAL + '.traineddata', {signal: ctl.signal});
+    if (!r.ok) throw 0;
+    const buf = new Uint8Array(size), rd = r.body.getReader();
+    let at = 0;
+    for (let c; !(c = await rd.read()).done;) {
+      clearTimeout(idle); idle = setTimeout(() => ctl.abort(), 20000);
+      buf.set(c.value, at); at += c.value.length; prep(at / size);
+    }
+    clearTimeout(idle);
+    if (at !== size) throw 0;
+    await kv('readwrite', s => s.put(buf, key));
+    return true;
+  } catch { return false; }
+}
+async function engine(voy, count) {
+  const kind = voy ? 'voy' : 'nu';
+  if (poolKind !== kind) { pool.forEach(w => w.terminate()); pool = []; poolKind = kind; }
+  if (pool.length >= count) return pool.slice(0, count);
+  prep(0);
+  const special = !voy && await hasModel();
+  const make = () => new Promise((ok, no) => {
+    Tesseract.createWorker(special ? SPECIAL : 'ara', 1, {
+      workerPath: HERE + 'vendor/worker.min.js', corePath: HERE + 'vendor', workerBlobURL: false,
+      langPath: special ? MODEL : HERE + 'lang', gzip: !special, errorHandler: no
+    }).then(async w => { await w.setParameters({tessedit_pageseg_mode: voy ? '6' : '3', user_defined_dpi: '200'}); ok(w); }).catch(no);
+  });
+  while (pool.length < count) pool.push(await make());
+  return pool.slice(0, count);
+}
+const clean = t => t.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\u06d4/g, '.')
+  .split('\n').map(l => l.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+async function readPage(n, job, w) {
+  const d = doc, p = page(n), before = {...p};
+  Object.assign(p, {s: 'run', text: '', note: ''});
+  if (job.follow) show(n);
+  status();
+  try {
+    const out = [];
+    let sure = 100;
+    for (const c of await pieces(n)) {
+      if (job.stop) break;
+      const r = await w.recognize(c, {rotateAuto: true});
+      const t = clean(r.data.text);
+      if (t) { out.push(t); sure = Math.min(sure, r.data.confidence); }
+    }
+    if (job.stop) Object.assign(p, before.s === 'done' ? before : {s: '', text: '', note: ''});
+    else Object.assign(p, {s: 'done', text: out.join('\n\n'), note: !out.length ? 'Aucun texte trouvé sur cette page.' : sure < 70 ? 'Lecture peu sûre : compare bien avec le scan.' : ''});
+  } catch {
+    if (before.s === 'done') Object.assign(p, before);
+    else Object.assign(p, {s: 'error', text: '', note: 'Cette page n’a pas pu être lue.'});
+  }
+  if (doc === d) { keep(); status(); }
+}
+async function start(list, follow) {
+  if (run || !list.length) return;
+  say('');
+  const job = run = {follow, stop: false, ctl: {abort() { job.stop = true; }}};
+  status();
+  try {
+    const cores = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1, navigator.maxTouchPoints > 2 ? 2 : 4, list.length));
+    const ws = await engine(!!doc.voy, cores), q = [...list];
+    await Promise.all(ws.map(async w => { while (q.length && !job.stop) await readPage(q.shift(), job, w); }));
+  } catch { say('Le lecteur n’a pas pu démarrer. Vérifie ta connexion, puis recharge la page.'); }
+  run = null;
+  if (doc) status();
+}
+$('go').onclick = () => start(range().filter(n => doc.pages[n]?.s !== 'done'), true);
+$('redo').onclick = () => start([cur], false);
+$('stop').onclick = () => { if (run) { run.ctl.abort(); $('count').textContent = 'Arrêt après la page en cours…'; } };
+
+/* ---------- Export ---------- */
+const glue = t => t.split(/\n{2,}/).map(b => b.replace(/\n/g, ' ')).join('\n\n');
+const output = () => {
+  let t = doneList().map(n => ($('sep').checked ? '--- Page ' + n + ' ---\n\n' : '') + ($('join').checked ? glue : t => t)(doc.pages[n].text.trim())).join('\n\n') + '\n';
+  if ($('bare').checked) t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+  return t;
+};
+const tell = t => { $('out').textContent = t; };
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([output()], {type: 'text/plain;charset=utf-8'}));
+  a.download = doc.name.replace(/\.pdf$/i, '') + '.txt';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  tell('Fichier .txt créé : ' + doneList().length + ' page(s).');
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(output()); tell('Texte copié : ' + doneList().length + ' page(s).'); }
+  catch { tell('La copie a été bloquée. Utilise « Télécharger le .txt ».'); }
+};
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  const f = await store('file', 'readonly', s => s.get('last'));
+  if (f && !doc) open(f, false);
+})();
+}
+</script>
+</body>
+</html>
