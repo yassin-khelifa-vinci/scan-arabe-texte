@@ -249,7 +249,7 @@ function segment(g, W, H) {
   let k = clean(g, W, H);
   const sl = skew(k.ink, W, H);
   if (Math.abs(sl) > .0025) { g = shear(g, W, H, sl); k = clean(g, W, H); }
-  const P = pitch(k.ink, W, H, letterHeight(k.c, k.ok)), c = k.c;
+  const lh = letterHeight(k.c, k.ok), P = pitch(k.ink, W, H, lh), c = k.c;
   const R = ridges(k.ink, W, H, P).map(r => {
     let m = 0, y = 0;
     for (const q of r) { m += q[2]; y += q[1] * q[2]; }
@@ -267,8 +267,7 @@ function segment(g, W, H) {
     return [interp(x, b.pts), bd];
   };
   const own = new Int32Array(c.n).fill(-1), split = [];
-  for (let i = 1; i < c.n; i++) {
-    if (!k.ok[i]) continue;
+  const assign = i => {
     const y = c.y[i], h = c.h[i], cx = c.x[i] + c.w[i] / 2, my = y + h / 2;
     let bd = 1e9, bi = -1;
     for (let j = 0; j < rows.length; j++) {
@@ -281,8 +280,26 @@ function segment(g, W, H) {
       if (d < bd) { bd = d; bi = j; }
     }
     if (bi >= 0 && bd < .75 * P) own[i] = bi;
-    if (h > 1.5 * P) split.push(i);
+  };
+  for (let i = 1; i < c.n; i++) if (k.ok[i]) { assign(i); if (c.h[i] > 1.5 * P) split.push(i); }
+  // Encre restée sans ligne (numéro de page isolé, texte coupé par le bord de l'image) : elle a droit à la sienne
+  const lone = [];
+  for (let i = 1; i < c.n; i++) {
+    if (!k.ok[i] || own[i] >= 0 || c.h[i] < .3 * lh || c.w[i] < 4 || c.a[i] < 25 || c.x[i] < .02 * W || c.x[i] + c.w[i] > .98 * W) continue;
+    const y = c.y[i] + c.h[i] / 2, a = c.x[i], b = a + c.w[i];
+    const q = lone.find(q => Math.abs(q.y - y) < .45 * P && a - q.x1 < 4 * P && q.x0 - b < 4 * P);
+    if (q) { q.y = (q.y * q.a + y * c.a[i]) / (q.a + c.a[i]); q.a += c.a[i]; q.x0 = Math.min(q.x0, a); q.x1 = Math.max(q.x1, b); q.h = Math.max(q.h, c.h[i]); }
+    else lone.push({y, a: c.a[i], x0: a, x1: b, h: c.h[i]});
   }
+  for (let i = 0; i < lone.length; i++) for (let j = lone.length - 1; j > i; j--) {     // réunit les morceaux d'une même ligne
+    const p = lone[i], q = lone[j];
+    if (Math.abs(p.y - q.y) > .45 * P || p.x0 - q.x1 > 4 * P || q.x0 - p.x1 > 4 * P) continue;
+    p.y = (p.y * p.a + q.y * q.a) / (p.a + q.a); p.a += q.a; p.x0 = Math.min(p.x0, q.x0); p.x1 = Math.max(p.x1, q.x1); p.h = Math.max(p.h, q.h);
+    lone.splice(j, 1); j = lone.length;
+  }
+  const first = rows.length;
+  for (const q of lone) if (q.a >= 45 && q.h >= .45 * lh) { const y = q.y + .12 * P; rows.push({y, r: [{x0: q.x0, x1: q.x1, pts: [[q.x0, y], [q.x1, y]], y, m: 0}]}); }
+  if (rows.length > first) for (let i = 1; i < c.n; i++) if (k.ok[i] && own[i] < 0) assign(i);
   const px = new Int16Array(W * H).fill(-1);
   for (let i = 0; i < px.length; i++) if (k.b[i]) px[i] = own[c.lab[i]];
   for (const i of split) {                                                  // trait qui touche plusieurs lignes : coupe à mi-chemin
@@ -307,8 +324,8 @@ function segment(g, W, H) {
     if (y >= b[3]) b[3] = y + 1;
     b[4]++;
   }
-  const lines = rows.map((q, i) => ({i, y: q.y, box: box[i]})).filter(l => l.box[4] >= 12).sort((a, b) => a.y - b.y);
-  return {g, px, lines, P, sl, rules: k.rules};
+  const lines = rows.map((q, i) => ({i, y: q.y, box: box[i], lone: i >= first})).filter(l => l.box[4] >= 12).sort((a, b) => a.y - b.y);
+  return {g, px, lines, P, lh, c, sl, rules: k.rules};
 }
 
 /* ---------- Image d'une ligne, comme à l'entraînement : ses propres traits, noir autour ---------- */
@@ -382,6 +399,42 @@ function netInput(L) {
   return {x, W, scale: L.h / 120};
 }
 
+// Entrée du second réseau, qui ne lit que les numéros : l'encre de la ligne l entre lo et hi, agrandie à 30 px de haut
+function numInput(S, W, H, l, lo, hi) {
+  const {c, px, g} = S, ids = new Set(), [bx0, by0, bx1, by1] = l.box;
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  if (S.byLine !== l) {                                                     // composantes de cette ligne, gardées d'un numéro à l'autre
+    S.byLine = l; S.mine = [];
+    for (let i = 1; i < c.n; i++) {
+      if (c.a[i] < 6 || c.x[i] >= bx1 || c.x[i] + c.w[i] <= bx0 || c.y[i] >= by1 || c.y[i] + c.h[i] <= by0) continue;
+      let o = -1;
+      for (let y = c.y[i] + (c.h[i] >> 1), x = c.x[i]; x < c.x[i] + c.w[i] && o < 0; x++) if (c.lab[y * W + x] === i) o = px[y * W + x];
+      if (o === l.i) S.mine.push(i);
+    }
+  }
+  for (const i of S.mine) {
+    const m = c.x[i] + c.w[i] / 2;
+    if (m < lo || m > hi) continue;
+    ids.add(i);
+    x0 = Math.min(x0, c.x[i]); y0 = Math.min(y0, c.y[i]); x1 = Math.max(x1, c.x[i] + c.w[i]); y1 = Math.max(y1, c.y[i] + c.h[i]);
+  }
+  if (!ids.size) return null;
+  const p = 4, w = x1 - x0 + 2 * p, h = y1 - y0 + 2 * p, t = new Float32Array(w * h).fill(245);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x + x0 - p, Y = y + y0 - p;
+    if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue;
+    let near = false;
+    for (let b = -1; b < 2 && !near; b++) for (let a = -1; a < 2; a++) if (ids.has(c.lab[(Y + b) * W + X + a])) { near = true; break; }
+    if (near) t[y * w + x] = Math.min(245, g[Y * W + X]);
+  }
+  const f = 30 / (y1 - y0), N = 40, rw = Math.max(8, Math.round(w * f)), rh = Math.max(1, Math.round(h * f)), r = lanczos(t, w, h, rw, rh);
+  let m = 0;
+  for (let i = 0; i < r.length; i++) { r[i] = Math.max(0, Math.min(1, 1 - r[i] / 245)); if (r[i] > m) m = r[i]; }
+  const V = rw + 8, x = new Float32Array(N * V), top = Math.floor((N - rh) / 2);
+  for (let y = 0; y < rh; y++) { const Y = y + top; if (Y >= 0 && Y < N) for (let i = 0; i < rw; i++) x[Y * V + i + 4] = m > .15 ? r[y * rw + i] / m : r[y * rw + i]; }
+  return {x, W: V, box: [x0, y0, x1, y1]};
+}
+
 
 /* ---------- Texte : des probabilités du réseau aux mots ---------- */
 // Formules imprimées en un seul signe : ﷺ et ﷻ s'affichent partout, les autres sont écrites en toutes lettres.
@@ -394,7 +447,7 @@ const COMPOSE = {'ا\u0654': 'أ', 'ا\u0653': 'آ', 'و\u0654': 'ؤ', 'ي\u0654
 const ARAB = {'ک': 'ك', 'ی': 'ي', 'ہ': 'ه', 'ھ': 'ه', 'ۀ': 'ة', '۔': '.', '٫': '،'};
 for (let i = 0; i < 10; i++) ARAB[String.fromCharCode(0x6f0 + i)] = String.fromCharCode(0x660 + i);     // chiffres persans -> arabes
 const isLetter = c => c >= '\u0621' && c <= '\u064a' && c !== '\u0640';
-const NUM = /[A-Za-z0-9]+(?:[./:,\-][A-Za-z0-9]+)*%?|[٠-٩]+(?:[./:,][٠-٩]+)*/g;
+const NUM = /[A-Za-z0-9]+(?:[./:,،\-][A-Za-z0-9]+)*%?|[٠-٩]+(?:[./:,،][٠-٩]+)*/g;
 
 // y : probabilités des signes (T x C), hv : voyelles (T x 16) ou null. Renvoie les signes en ordre de lecture.
 function decode(y, T, C, codec, hv) {
@@ -431,6 +484,29 @@ function decode(y, T, C, codec, hv) {
   return res;
 }
 
+// Sortie du réseau des numéros -> numéro en ordre de lecture. Chiffres arabes ou latins, jamais mélangés ;
+// want : écriture dominante de la page (1 arabe, -1 latine, 0 inconnue), qui départage ١ / 1 ou ٥ / 0.
+const NSIGNS = ['', ...'0123456789٠١٢٣٤٥٦٧٨٩()[]/-،.:'];
+function decodeNumber(y, T, C, want) {
+  let best = null;
+  for (const ar of [true, false]) {
+    let s = '', p = 1, score = (want ? 2 * want : 1) * (ar ? 1 : -1), prev = 0;
+    const ps = [];
+    for (let t = 0; t < T; t++) {
+      let k = 0, m = -1;
+      for (let c = 0; c < C; c++) { if (c >= (ar ? 1 : 11) && c <= (ar ? 10 : 20)) continue; const v = y[t * C + c]; if (v > m) { m = v; k = c; } }
+      score += Math.log(Math.max(1e-6, m));
+      if (k && k === prev) ps[ps.length - 1] = Math.max(ps[ps.length - 1], m);
+      else if (k) { s += NSIGNS[k]; ps.push(m); }
+      prev = k;
+    }
+    for (let i = 0; i < s.length; i++) if (/[0-9٠-٩]/.test(s[i])) p = Math.min(p, ps[i]);
+    if (!best || score > best.score) best = {s, p, score, ar};
+  }
+  best.s = best.s.split('').reverse().map(c => MIRROR[c] || c).join('').replace(NUM, m => m.split('').reverse().join(''));
+  return best;
+}
+
 // Encre qu'aucun signe lu n'explique (symbole inconnu, ornement) : rien ne doit être sauté en silence.
 // xs : positions des signes lus, de gauche à droite. Renvoie [x0, x1] de chaque zone non lue.
 function unread(S, W, l, xs) {
@@ -457,5 +533,5 @@ const tidy = t => t
   .replace(/([،؛])(?=[\u0621-\u064a])/g, '$1 ')
   .replace(/([)\]»\ufd3e])(?=[\u0621-\u064a])/g, '$1 ');
 
-root.Lecteur = {decode, unread, tidy, FORMULA, isLetter, flatten, otsu, components, clean, skew, shear, pitch, letterHeight, ridges, segment, lineImage, lanczos, netInput};
+root.Lecteur = {decode, decodeNumber, unread, tidy, FORMULA, isLetter, flatten, otsu, components, clean, skew, shear, pitch, letterHeight, ridges, segment, lineImage, lanczos, netInput, numInput};
 })(typeof self !== 'undefined' ? self : globalThis);

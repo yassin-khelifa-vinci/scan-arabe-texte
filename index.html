@@ -144,6 +144,7 @@ footer a{color:#fff}
 {
 const $ = id => document.getElementById(id);
 const HERE = new URL('.', location.href).href;
+const READER = 2, V = '?v=' + READER;   // version du lecteur : à augmenter quand un fichier de lecture change (évite un cache périmé)
 let pdf = null;      // document pdf.js ouvert
 let doc = null;      // {key, name, total, from, to, cols, pages:{n:{s,text,note}}} : ce qui est enregistré
 let cur = 1;         // page affichée
@@ -210,6 +211,8 @@ async function open(file, fresh) {
   $('chips').innerHTML = Array.from({length: doc.total}, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('');
   show(doc.from);
   status();
+  const past = doneList().filter(n => (doc.pages[n].v || 1) < READER);
+  if (past.length) say((past.length > 1 ? past.length + ' pages ont été lues' : 'La page ' + past[0] + ' a été lue') + " avec l'ancien lecteur, moins précis sur les numéros. Pour refaire une page : « Relire la page ». Tes corrections sur cette page seront remplacées.");
 }
 $('file').onchange = e => { const f = e.target.files[0]; if (f) open(f, true); e.target.value = ''; };
 for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, e => {
@@ -389,22 +392,22 @@ async function pieces(n) {
 let pool = [], files = null;
 async function assets() {
   if (files) return files;
-  const total = 6776523, got = [0, 0];
+  const total = 8448412, got = [0, 0, 0];
   const grab = async (u, i) => {
-    const r = await fetch(HERE + 'modele/' + u);
+    const r = await fetch(HERE + 'modele/' + u + V);
     if (!r.ok) throw 0;
     const rd = r.body.getReader(), ch = [];
-    for (let c; !(c = await rd.read()).done;) { ch.push(c.value); got[i] += c.value.length; if (run) { run.prep = 'Préparation du lecteur… ' + Math.min(99, Math.round(100 * (got[0] + got[1]) / total)) + ' %'; progress(); } }
+    for (let c; !(c = await rd.read()).done;) { ch.push(c.value); got[i] += c.value.length; if (run) { run.prep = 'Préparation du lecteur… ' + Math.min(99, Math.round(100 * (got[0] + got[1] + got[2]) / total)) + ' %'; progress(); } }
     return new Blob(ch).arrayBuffer();
   };
-  const [model, words, codes] = await Promise.all([grab('livres.onnx', 0), grab('mots.bin', 1), fetch(HERE + 'modele/signes.json').then(r => r.json())]);
-  return files = {model, words, codes};
+  const [model, words, digits, codes] = await Promise.all([grab('livres.onnx', 0), grab('mots.bin', 1), grab('chiffres.onnx', 2), fetch(HERE + 'modele/signes.json' + V).then(r => r.json())]);
+  return files = {model, words, digits, codes};
 }
 const spawn = f => new Promise((ok, no) => {
-  const w = new Worker(HERE + 'lecteur-worker.js');
+  const w = new Worker(HERE + 'lecteur-worker.js' + V);
   w.onerror = no;
   w.onmessage = e => { if (e.data.type === 'ready') ok(w); else no(e.data); };
-  w.postMessage({type: 'start', model: f.model, words: f.words, codes: f.codes});
+  w.postMessage({type: 'start', model: f.model, words: f.words, digits: f.digits, codes: f.codes});
 });
 async function engine(count, job) {
   if (pool.length >= count) return pool.slice(0, count);
@@ -420,7 +423,7 @@ function halt() {                                     // arrêt immédiat
   keep(); status();
 }
 async function readPage(n, job, w) {
-  const p = page(n), old = p.s === 'done' ? {s: p.s, text: p.text, note: p.note} : undefined;
+  const p = page(n), old = p.s === 'done' ? {s: p.s, v: p.v, text: p.text, note: p.note} : undefined;
   Object.assign(p, {s: 'run', text: '', note: '', old});
   if (job.follow) show(n);
   status();
@@ -439,7 +442,7 @@ async function readPage(n, job, w) {
     if (run !== job) return;
     // replace les mots douteux dans la page entière
     const t = r.parts.map(([i, t]) => t.replace(/\u0001([^\u0003]*)\u0003/g, (_, b) => { const z = b.split(',').map(Number), {a, k} = parts[i]; return '\u0001' + [a + z[0] * k, z[1], a + z[2] * k, z[3]].map(v => v.toFixed(4)).join(',') + '\u0003'; })).join('\n\n');
-    Object.assign(p, {s: 'done', text: t, note: t ? '' : 'Aucun texte trouvé sur cette page.', old: undefined});
+    Object.assign(p, {s: 'done', v: READER, text: t, note: t ? '' : 'Aucun texte trouvé sur cette page.', old: undefined});
   } catch {
     if (run !== job) return;
     Object.assign(p, old || {s: 'error', text: '', note: 'Cette page n’a pas pu être lue.'}, {old: undefined});
