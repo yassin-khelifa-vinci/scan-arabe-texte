@@ -12,23 +12,18 @@
 @font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(fonts/readex-pro-latin-400-normal.woff2)}
 @font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url(fonts/readex-pro-latin-500-normal.woff2)}
 @font-face{font-family:"Readex Pro";font-weight:700;font-display:swap;src:url(fonts/readex-pro-latin-700-normal.woff2)}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4c567c,#aab4dc);--line:light-dark(#c9d1ee,#34407a);--field:light-dark(#fff,#141c45);--cobalt:light-dark(#1c3a9e,#1c3a9e);--aqua:light-dark(#d3f1f2,#123f55);--red:light-dark(#c62a1c,#ff8a7c);--blue:light-dark(#1c3a9e,#9db4ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4c567c,#aab4dc);--line:light-dark(#c9d1ee,#34407a);--field:light-dark(#fff,#141c45);--cobalt:#1c3a9e;--aqua:light-dark(#d3f1f2,#123f55);--red:light-dark(#c62a1c,#ff8a7c);--blue:light-dark(#1c3a9e,#9db4ff);--doubt:light-dark(#ffe08a,#6b4d00)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
 .in{max-width:1240px;margin:auto}
-button,.btn{font:500 16px/1.2 "Readex Pro",system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button{font:500 16px/1.2 "Readex Pro",system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
 button.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #2bb3c0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
 header{background:#1c3a9e;color:#fff}
 header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 40px;align-items:center}
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 10px;font-weight:700;text-wrap:balance}
@@ -36,45 +31,22 @@ header p{margin:0;max-width:46ch;color:#dfe6ff}
 #drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:150px;padding:20px;border:2px dashed #8fd9de;border-radius:10px;background:#16307f;cursor:pointer}
 #drop.over{background:#0f7f8b}
 #drop:focus-within{outline:3px solid #2bb3c0;outline-offset:3px}
-#drop strong{font-size:20px;font-weight:700}
+#drop strong{font-size:20px;font-weight:700;overflow-wrap:anywhere}
 #drop span{color:#dfe6ff;font-size:15px;overflow-wrap:anywhere}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr)}#drop{min-height:112px}}
-</style>
-<header class="band"><div class="in">
-  <div>
-    <h1>Scan arabe vers texte</h1>
-    <p>Dépose un PDF fait d'images : tu récupères le texte arabe en .txt. Gratuit, sans compte, et ton PDF ne quitte pas ton appareil.</p>
-  </div>
-  <label id="drop"><input id="file" type="file" accept="application/pdf,.pdf">
-    <strong id="dropT">Choisir un PDF</strong><span id="dropS">ou le glisser ici</span></label>
-</div></header>
 
-<style>
 #bar{background:var(--aqua)}
-#bar .in{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
 #bar.band{padding-block:16px}
-#bar label{display:flex;align-items:center;gap:8px}
+#bar .in{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+#bar label{display:flex;align-items:center;gap:8px;min-height:44px}
 #from,#to{font:16px "Readex Pro",system-ui,sans-serif;width:84px;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
-#voy{width:22px;height:22px;accent-color:#1c3a9e;flex:none}
-#bar label{min-height:44px}
-#prog{flex:1 1 220px}
+#cols{width:22px;height:22px;accent-color:#1c3a9e;flex:none}
+#prog{flex:1 1 240px}
 #prog div{height:10px;border-radius:5px;background:var(--field);overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
 #prog span{font-size:14px}
 #msg{margin:0;flex-basis:100%;font-weight:500;color:var(--red)}
-</style>
-<section id="bar" class="band" hidden><div class="in">
-  <label for="from">Pages <input id="from" type="number" inputmode="numeric" min="1"></label>
-  <label for="to">à <input id="to" type="number" inputmode="numeric" min="1"></label>
-  <label for="voy"><input id="voy" type="checkbox">Livre entièrement vocalisé</label>
-  <button id="go" class="main">Lancer la lecture</button>
-  <button id="stop" hidden>Arrêter</button>
-  <div id="prog"><span id="count"></span><div><i id="fill"></i></div></div>
-  <p id="msg" role="status" hidden></p>
-</div></section>
 
-<style>
 #chips{display:flex;flex-wrap:wrap;gap:6px;max-height:156px;overflow-y:auto;padding:4px;margin:0 -4px 16px}
 #chips button{min-width:48px;padding:6px 8px;font-size:15px;border-color:var(--line);color:var(--ink);background:var(--field)}
 #chips button[data-s=done]{background:var(--aqua);border-color:#2bb3c0}
@@ -85,37 +57,23 @@ header p{margin:0;max-width:46ch;color:#dfe6ff}
 .pane{display:flex;flex-direction:column}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;min-height:48px;margin-bottom:8px}
 h2{font-size:18px;margin:0}
-.head div{display:flex;gap:8px}
+.head div{display:flex;gap:8px;flex-wrap:wrap}
 .head button{padding:8px 14px;font-size:15px}
-#scan{height:min(72vh,760px);min-height:380px;overflow:auto;background:#4a5378;border-radius:8px;padding:14px;display:grid;place-items:start center}
-#scan canvas{width:100%;height:auto;display:block;background:#fff}
+#scan,#txt{height:min(74vh,820px);min-height:380px;overflow:auto;border-radius:8px}
+#scan{background:#4a5378;padding:14px;display:grid;place-items:start center}
+#sheet{position:relative;width:100%}
+#sheet canvas{width:100%;height:auto;display:block;background:#fff}
+#spot{position:absolute;border:3px solid #e0301e;border-radius:4px;background:#ffd54a55;pointer-events:none}
 #demo{background:#f3f2ee;color:#26242a;width:100%;max-width:440px;padding:9% 10% 12%;direction:rtl;font:21px/1.95 Amiri,serif;transform:rotate(-.7deg);box-shadow:8px 8px 0 #353d61;text-align:justify}
 #demo b{display:block;text-align:center;font-size:29px;line-height:1.6}
 #demo i{display:block;text-align:center;font-style:normal;margin-top:22px;border-top:1px solid #77737c}
-#txt{width:100%;height:min(72vh,760px);min-height:380px;resize:vertical;padding:18px 20px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:23px/1.9 Amiri,"Noto Naskh Arabic","Geeza Pro",serif}
+#txt{padding:18px 20px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:23px/1.9 Amiri,"Noto Naskh Arabic","Geeza Pro",serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#txt:empty::before{content:attr(data-empty);color:var(--soft)}
+#txt mark{background:var(--doubt);color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}
+#txt mark.ok{background:none;padding:0;cursor:text}
+#txt mark.on{outline:3px solid #e0301e}
 #note{margin:8px 0 0;font-size:14px;color:var(--soft)}
-@media(max-width:640px){.panes{grid-template-columns:minmax(0,1fr)}#scan,#txt{height:56vh;min-height:320px}}
-</style>
-<main class="band"><div class="in">
-  <div id="chips" aria-label="Pages du PDF" hidden></div>
-  <div class="panes">
-    <section class="pane"><div class="head"><h2 id="scanT">Exemple : la page scannée</h2>
-      <div id="nav" hidden><button id="prev" aria-label="Page précédente">Préc.</button><button id="next" aria-label="Page suivante">Suiv.</button></div></div>
-      <div id="scan" tabindex="0" aria-label="Page scannée"><div id="demo" lang="ar"><b>كتاب الطهارة</b>المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.<i>٣</i></div></div>
-    </section>
-    <section class="pane"><div class="head"><h2>Le texte récupéré</h2>
-      <div id="acts" hidden><button id="redo">Relire la page</button></div></div>
-      <textarea id="txt" dir="rtl" lang="ar" spellcheck="false" readonly aria-label="Texte de la page">كتاب الطهارة
 
-المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.
-
-٣</textarea>
-      <p id="note">Exemple. Ton PDF prendra sa place.</p>
-    </section>
-  </div>
-</div></main>
-
-<style>
 footer{background:#1c3a9e;color:#fff}
 footer .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
 footer label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -123,35 +81,79 @@ footer input{width:22px;height:22px;accent-color:#2bb3c0;flex:none}
 footer button,footer button.main{background:#fff;border-color:#fff;color:#1c3a9e}
 footer #copy{background:transparent;color:#fff}
 footer .r{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
-footer p{flex-basis:100%;margin:0;color:#dfe6ff;font-size:15px;max-width:80ch}
-@media(max-width:640px){footer .r{margin-left:0}}
+footer p{flex-basis:100%;margin:0;color:#dfe6ff;font-size:15px;max-width:88ch}
+footer a{color:#fff}
+@media(max-width:640px){
+  header .in{grid-template-columns:minmax(0,1fr)}#drop{min-height:112px}
+  .panes{grid-template-columns:minmax(0,1fr)}#scan,#txt{height:56vh;min-height:320px}
+  footer .r{margin-left:0}
+}
 </style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+  <div>
+    <h1>Scan arabe vers texte</h1>
+    <p>Dépose un PDF fait d'images : tu récupères le texte arabe en .txt. Gratuit, sans compte, et ton PDF ne quitte pas ton appareil.</p>
+  </div>
+  <label id="drop"><input id="file" type="file" accept="application/pdf,.pdf">
+    <strong id="dropT">Choisir un PDF</strong><span id="dropS">ou le glisser ici</span></label>
+</div></header>
+
+<section id="bar" class="band" hidden><div class="in">
+  <label for="from">Pages <input id="from" type="number" inputmode="numeric" min="1"></label>
+  <label for="to">à <input id="to" type="number" inputmode="numeric" min="1"></label>
+  <label for="cols"><input id="cols" type="checkbox">Texte sur deux colonnes</label>
+  <button id="go" class="main">Lancer la lecture</button>
+  <button id="stop" hidden>Arrêter</button>
+  <div id="prog"><span id="count"></span><div><i id="fill"></i></div></div>
+  <p id="msg" role="status" hidden></p>
+</div></section>
+
+<main class="band"><div class="in">
+  <div id="chips" aria-label="Pages du PDF" hidden></div>
+  <div class="panes">
+    <section class="pane"><div class="head"><h2 id="scanT">Exemple : la page scannée</h2>
+      <div id="nav" hidden><button id="prev" aria-label="Page précédente">Préc.</button><button id="next" aria-label="Page suivante">Suiv.</button></div></div>
+      <div id="scan" tabindex="0" aria-label="Page scannée"><div id="demo" lang="ar"><b>كتاب الطهارة</b>المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.<i>٣</i></div><div id="sheet" hidden></div></div>
+    </section>
+    <section class="pane"><div class="head"><h2>Le texte récupéré</h2>
+      <div id="acts" hidden><button id="doubt" hidden></button><button id="redo">Relire la page</button></div></div>
+      <div id="txt" dir="rtl" lang="ar" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Texte de la page" tabindex="0" data-empty="">كتاب الطهارة
+
+المياه التي يجوز بها التطهير سبع مياه: ماء السماء، وماء البحر، وماء النهر، وماء <mark>البئر</mark>، وماء العين، وماء الثلج، وماء البرد.
+
+٣</div>
+      <p id="note">Exemple. Ton PDF prendra sa place. Un mot surligné est un mot dont le lecteur n'est pas sûr.</p>
+    </section>
+  </div>
+</div></main>
+
 <footer class="band"><div class="in">
   <label for="sep"><input id="sep" type="checkbox" checked>Numéro de page du PDF avant chaque page</label>
   <label for="join"><input id="join" type="checkbox">Recoller les lignes en paragraphes</label>
-  <label for="bare"><input id="bare" type="checkbox">Enlever les voyelles (tachkîl)</label>
+  <label for="vow"><input id="vow" type="checkbox">Garder les voyelles (tachkîl), moins fiables</label>
   <div class="r"><button id="copy" disabled>Copier tout</button><button id="save" class="main" disabled>Télécharger le .txt</button></div>
-  <p id="out" role="status">La lecture est automatique et fait des erreurs, surtout sur les textes vocalisés. Vérifie sur le scan avant de citer un verset, un hadith ou un chiffre.</p>
+  <p id="out" role="status">La lecture est automatique et peut se tromper, même sur un mot non surligné. Vérifie sur le scan avant de citer un verset, un hadith ou un chiffre.</p>
+  <p>Modèle de lecture adapté des travaux <a href="https://github.com/OpenITI/OCR_GS_Data">OpenITI</a>, sous licence CC BY-NC-SA 4.0 : usage non commercial.</p>
 </div></footer>
 
 <script src="vendor/pdf.min.js"></script>
-<script src="vendor/tesseract.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const HERE = new URL('.', location.href).href;
-// Modèle affiné pour l'arabe imprimé (Amiri, Traditional Arabic, Sakkal Majalla, Scheherazade), 9 Mo, gardé en cache.
-const MODEL = 'https://raw.githubusercontent.com/Shreeshrii/tessdata_arabic/731b3c702f5e6a20aa72d52320c4c459cd7e16bf';
 let pdf = null;      // document pdf.js ouvert
-let doc = null;      // {key, name, total, from, to, pages:{n:{s,text,note}}} : ce qui est enregistré
+let doc = null;      // {key, name, total, from, to, cols, pages:{n:{s,text,note}}} : ce qui est enregistré
 let cur = 1;         // page affichée
-let run = null;      // {ctl, follow, stop} pendant une lecture
+let run = null;      // lecture en cours
 let drawing = 0;
 
 /* ---------- Sauvegarde dans ce navigateur ---------- */
 const dbp = new Promise(res => {
   try {
-    const r = indexedDB.open('scan-arabe-libre', 1);
+    const r = indexedDB.open('scan-arabe-3', 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('file'); };
     r.onsuccess = () => res(r.result);
     r.onerror = r.onblocked = () => res(null);
@@ -177,7 +179,7 @@ const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 const page = n => doc.pages[n] || (doc.pages[n] = {s: '', text: '', note: ''});
 
 async function open(file, fresh) {
-  if (run) run.ctl.abort();
+  if (run) halt();
   say('');
   $('dropT').textContent = 'Ouverture…';
   $('dropS').textContent = file.name;
@@ -202,8 +204,9 @@ async function open(file, fresh) {
   $('dropT').textContent = doc.name;
   $('dropS').textContent = doc.total + (doc.total > 1 ? ' pages' : ' page') + '. Clique ou glisse pour changer de PDF.';
   $('from').max = $('to').max = doc.total;
-  $('from').value = doc.from; $('to').value = doc.to; $('voy').checked = !!doc.voy;
-  for (const id of ['bar', 'chips', 'nav', 'acts']) $(id).hidden = false;
+  $('from').value = doc.from; $('to').value = doc.to; $('cols').checked = !!doc.cols;
+  for (const id of ['bar', 'chips', 'nav', 'acts', 'sheet']) $(id).hidden = false;
+  $('demo').hidden = true;
   $('chips').innerHTML = Array.from({length: doc.total}, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('');
   show(doc.from);
   status();
@@ -216,14 +219,14 @@ for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, 
 });
 
 /* ---------- Affichage ---------- */
-async function draw(n, width) {
+async function draw(n, width, quiet) {
   const p = await pdf.getPage(n), v = p.getViewport({scale: 1});
   const big = Math.min(width / v.width, 9000 / v.height);
   const vp = p.getViewport({scale: big}), c = document.createElement('canvas');
   c.width = Math.round(vp.width); c.height = Math.round(vp.height);
   const x = c.getContext('2d', {willReadFrequently: true});
   x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  await p.render({canvasContext: x, viewport: vp}).promise;
+  await p.render({canvasContext: x, viewport: vp, intent: quiet ? 'print' : 'display'}).promise;   // « print » continue même si l'onglet est caché
   p.cleanup();
   return c;
 }
@@ -231,31 +234,92 @@ async function show(n) {
   cur = Math.max(1, Math.min(doc.total, n));
   $('scanT').textContent = 'Page ' + cur + ' sur ' + doc.total;
   $('prev').disabled = cur === 1; $('next').disabled = cur === doc.total;
-  text(); chips();
+  text(true); chips();
   $('chips').querySelector('[aria-current=true]')?.scrollIntoView({block: 'nearest'});
   const mine = ++drawing;
   try {
-    const c = await draw(cur, 1200);
-    if (mine === drawing) { $('scan').replaceChildren(c); $('scan').scrollTop = 0; }
+    const c = await draw(cur, 1400);
+    if (mine === drawing) { $('sheet').replaceChildren(c); $('scan').scrollTop = 0; }
   } catch {
-    if (mine === drawing) $('scan').textContent = "Cette page du PDF ne s'affiche pas.";
+    if (mine === drawing) $('sheet').textContent = "Cette page du PDF ne s'affiche pas.";
   }
 }
-function text() {
+
+// Texte enregistré : un mot douteux est écrit \u0001x0,y0,x1,y1\u0003mot\u0002 (sa place sur le scan)
+const plain = t => t.replace(/\u0001[^\u0003]*\u0003/g, '').replace(/\u0002/g, '');
+const doubts = t => (t.match(/\u0001/g) || []).length;
+let shown = null;
+function text(force) {
   const p = page(cur), t = $('txt');
-  if (t.value !== p.text) t.value = p.text;
-  t.readOnly = p.s !== 'done';
-  t.placeholder = p.s === 'run' ? 'Lecture en cours…' : p.s === 'done' ? 'Page sans texte' : 'Page pas encore lue';
-  $('note').textContent = p.note || (p.s === 'done' ? 'Tu peux corriger ici, c’est enregistré dans ce navigateur.' : p.s === 'run' ? 'Lecture de cette page.' : '');
+  if (force || shown !== p.text) {
+    t.replaceChildren();
+    p.text.split(/\u0001|\u0002/).forEach((s, i) => {
+      if (i % 2) { const [b, w] = s.split('\u0003'), m = document.createElement('mark'); m.dataset.b = b; m.textContent = w; t.append(m); }
+      else if (s) t.append(s);
+    });
+    shown = p.text;
+    if (force) t.scrollTop = 0;
+  }
+  const ok = p.s === 'done';
+  t.contentEditable = ok ? 'true' : 'false';
+  t.dataset.empty = p.s === 'run' ? 'Lecture en cours…' : ok ? 'Page sans texte' : 'Page pas encore lue';
+  const d = doubts(p.text);
+  $('doubt').hidden = !ok || !d;
+  $('doubt').textContent = d + (d > 1 ? ' mots à vérifier' : ' mot à vérifier');
+  $('note').textContent = p.note || (ok ? (d ? 'Clique sur un mot surligné pour le voir sur le scan. ' : '') + 'Tu peux corriger ici, c’est enregistré dans ce navigateur.' + (/[\u064B-\u0652]/.test(p.text) && !$('vow').checked ? ' Les voyelles affichées ne vont dans le .txt que si tu coches la case en bas.' : '') : '');
   $('redo').textContent = p.s ? 'Relire la page' : 'Lire cette page';
   $('redo').disabled = !!run;
 }
+// Relit le contenu de la zone de texte, corrections comprises
+function collect() {
+  const go = n => {
+    let s = '';
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) s += c.data;
+      else if (c.nodeName === 'BR') s += '\n';
+      else if (c.nodeName === 'MARK' && !c.classList.contains('ok') && c.textContent) s += '\u0001' + c.dataset.b + '\u0003' + c.textContent + '\u0002';
+      else { if (/^(DIV|P)$/.test(c.nodeName) && s && !s.endsWith('\n')) s += '\n'; s += go(c); }
+    }
+    return s;
+  };
+  return go($('txt'));
+}
+$('txt').oninput = () => {
+  if (!doc || page(cur).s !== 'done') return;
+  const a = getSelection().anchorNode, m = (a?.nodeType === 3 ? a.parentElement : a)?.closest?.('#txt mark');
+  if (m) m.classList.add('ok');                       // un mot corrigé n'est plus douteux
+  shown = page(cur).text = collect();
+  text(); keepSoon();
+};
+$('txt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertText', false, '\n'); } };
+$('txt').onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
+function spot(m) {
+  $('txt').querySelectorAll('mark.on').forEach(x => x.classList.remove('on'));
+  $('spot')?.remove();
+  if (!m?.dataset.b) return;
+  m.classList.add('on');
+  const [a, b, c, d] = m.dataset.b.split(',').map(Number), s = document.createElement('div');
+  s.id = 'spot';
+  s.style.cssText = `left:${a * 100}%;top:${b * 100}%;width:${(c - a) * 100}%;height:${(d - b) * 100}%`;
+  $('sheet').append(s);
+  const box = $('scan');
+  box.scrollTo({top: (b + d) / 2 * $('sheet').offsetHeight - box.clientHeight / 2, behavior: 'smooth'});
+}
+$('txt').onclick = e => { const m = e.target.closest('mark:not(.ok)'); if (m) spot(m); };
+$('doubt').onclick = () => {                          // passe au mot douteux suivant
+  const all = [...$('txt').querySelectorAll('mark:not(.ok)')], m = all[(all.findIndex(x => x.classList.contains('on')) + 1) % all.length];
+  if (!m) return;
+  spot(m);
+  const t = $('txt');
+  t.scrollTo({top: m.offsetTop - t.offsetTop - t.clientHeight / 2, behavior: 'smooth'});
+};
+
 function chips() {
   for (const b of $('chips').children) {
     const s = doc.pages[b.dataset.n]?.s || '';
     b.dataset.s = s;
     b.setAttribute('aria-current', +b.dataset.n === cur);
-    b.setAttribute('aria-label', 'Page ' + b.dataset.n + {done: ', lue', run: ', en cours', error: ', échec'}[s] || '');
+    b.setAttribute('aria-label', 'Page ' + b.dataset.n + ({done: ', lue', run: ', en cours', error: ', échec'}[s] || ''));
   }
 }
 const range = () => {
@@ -264,223 +328,170 @@ const range = () => {
   return Array.from({length: Math.abs(b - a) + 1}, (_, i) => Math.min(a, b) + i);
 };
 const doneList = () => Object.keys(doc?.pages || {}).map(Number).filter(n => doc.pages[n].s === 'done').sort((a, b) => a - b);
+function progress() {
+  const r = range(), d = r.filter(n => doc.pages[n]?.s === 'done').length;
+  let part = 0, time = '';
+  if (run) {
+    for (const v of run.part.values()) part += v;
+    const made = run.made + part, left = run.todo - made, s = (performance.now() - run.t0) / 1000;
+    if (run.made >= 1 && left > 0) { const m = s / made * left / 60; time = m < 1 ? ', moins d’une minute' : ', encore ' + Math.round(m) + ' min environ'; }
+  }
+  $('count').textContent = run?.prep || d + ' sur ' + r.length + (r.length > 1 ? ' pages lues' : ' page lue') + time;
+  $('fill').style.width = 100 * (d + part) / r.length + '%';
+  return r.length - d;
+}
 function status() {
-  const r = range(), d = r.filter(n => doc.pages[n]?.s === 'done').length, left = r.length - d;
-  $('count').textContent = d + ' sur ' + r.length + (r.length > 1 ? ' pages lues' : ' page lue');
-  $('fill').style.width = 100 * d / r.length + '%';
+  const left = progress();
   $('go').hidden = !!run; $('stop').hidden = !run;
   $('go').disabled = !left;
-  $('go').textContent = !left ? 'Tout est lu' : d ? 'Continuer la lecture' : 'Lancer la lecture';
-  $('from').disabled = $('to').disabled = $('voy').disabled = !!run;
+  $('go').textContent = !left ? 'Tout est lu' : left < range().length ? 'Continuer la lecture' : 'Lancer la lecture';
+  $('from').disabled = $('to').disabled = $('cols').disabled = !!run;
   $('save').disabled = $('copy').disabled = !doneList().length;
   chips(); text();
 }
-$('from').onchange = $('to').onchange = () => {
-  const r = range();
-  doc.from = $('from').value = r[0]; doc.to = $('to').value = r.at(-1);
+const pick = moved => {                                // si « de » dépasse « à », l'autre borne suit
+  const n = id => Math.max(1, Math.min(doc.total, parseInt($(id).value) || (id === 'from' ? 1 : doc.total)));
+  let f = n('from'), t = n('to');
+  if (f > t) { if (moved === 'from') t = f; else f = t; }
+  doc.from = $('from').value = f; doc.to = $('to').value = t;
   keep(); status();
 };
-$('voy').onchange = () => { doc.voy = $('voy').checked; keep(); };
+$('from').onchange = () => pick('from');
+$('to').onchange = () => pick('to');
+$('cols').onchange = () => { doc.cols = $('cols').checked; keep(); };
 $('chips').onclick = e => { const n = +e.target.dataset.n; if (n) { if (run) run.follow = false; show(n); } };
 $('prev').onclick = () => { if (run) run.follow = false; show(cur - 1); };
 $('next').onclick = () => { if (run) run.follow = false; show(cur + 1); };
-$('txt').oninput = () => { if (doc && page(cur).s === 'done') { page(cur).text = $('txt').value; keepSoon(); } };
 
-/* ---------- Découpe : coupe dans un blanc, jamais dans une ligne ---------- */
-function quiet(c, axis, lo, hi) {
-  const len = axis === 'y' ? c.height : c.width, side = axis === 'y' ? c.width : c.height;
-  const a = Math.round(len * lo), n = Math.round(len * (hi - lo));
-  const d = axis === 'y' ? c.getContext('2d').getImageData(0, a, side, n).data : c.getContext('2d').getImageData(a, 0, n, side).data;
-  const v = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    let s = 0, q = 0, k = 0;
-    for (let j = 0; j < side; j += 2) {
-      const o = 4 * (axis === 'y' ? i * side + j : j * n + i), g = d[o + 1];
-      s += g; q += g * g; k++;
-    }
-    v[i] = q / k - (s / k) ** 2;             // variance : faible sur un blanc, même jauni ou ombré
-  }
-  const w = Math.max(2, Math.round(len * .004));
+/* ---------- Préparation d'une page : gris, et coupe si livre ouvert ou deux colonnes ---------- */
+function gutter(c) {                                  // colonne la plus vide près du milieu
+  const a = Math.round(c.width * .45), n = Math.round(c.width * .1), d = c.getContext('2d').getImageData(a, 0, n, c.height).data, v = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0, q = 0, k = 0; for (let y = 0; y < c.height; y += 2) { const g = d[4 * (y * n + i) + 1]; s += g; q += g * g; k++; } v[i] = q / k - (s / k) ** 2; }
+  const w = Math.max(2, Math.round(c.width * .004));
   let best = n >> 1, low = Infinity;
-  for (let i = w; i < n - w; i++) {
-    let s = 0;
-    for (let j = -w; j <= w; j++) s += v[i + j];
-    s *= 1 + .3 * Math.abs(i / n - .5);      // à égalité, reste près du milieu
-    if (s < low) { low = s; best = i; }
-  }
+  for (let i = w; i < n - w; i++) { let s = 0; for (let j = -w; j <= w; j++) s += v[i + j]; s *= 1 + .3 * Math.abs(i / n - .5); if (s < low) { low = s; best = i; } }
   return a + best;
-}
-// Aplatit le fond : papier jauni, ombre de la reliure, éclairage inégal
-function flatten(c) {
-  const B = 24, w = Math.ceil(c.width / B), h = Math.ceil(c.height / B);
-  const x = c.getContext('2d', {willReadFrequently: true}), img = x.getImageData(0, 0, c.width, c.height), d = img.data;
-  const g = new Uint8ClampedArray(c.width * c.height);
-  for (let i = 0; i < g.length; i++) g[i] = (d[4 * i] * 77 + d[4 * i + 1] * 150 + d[4 * i + 2] * 29) >> 8;
-  let bg = new Float32Array(w * h);
-  const hist = new Uint16Array(256);
-  for (let by = 0; by < h; by++) for (let bx = 0; bx < w; bx++) {       // papier = 85e centile du bloc
-    hist.fill(0);
-    let k = 0;
-    for (let y = by * B; y < Math.min(c.height, by * B + B); y += 2) for (let q = bx * B; q < Math.min(c.width, bx * B + B); q += 2) { hist[g[y * c.width + q]]++; k++; }
-    let v = 255, left = k * .15;
-    while (v > 0 && (left -= hist[v]) > 0) v--;
-    bg[by * w + bx] = v;
-  }
-  for (const pick of [Math.max, null]) {                                  // comble les gros titres, puis lisse
-    const o = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) {
-      let m = 0, s = 0, k = 0;
-      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
-        const yy = y + a, qq = q + b;
-        if (yy < 0 || qq < 0 || yy >= h || qq >= w) continue;
-        const v = bg[yy * w + qq]; m = Math.max(m, v); s += v; k++;
-      }
-      o[y * w + q] = pick ? m : s / k;
-    }
-    bg = o;
-  }
-  for (let y = 0; y < c.height; y++) {
-    const fy = Math.max(0, Math.min(h - 1.001, y / B - .5)), y0 = fy | 0, ty = fy - y0, y1 = Math.min(h - 1, y0 + 1);
-    for (let q = 0; q < c.width; q++) {
-      const fx = Math.max(0, Math.min(w - 1.001, q / B - .5)), x0 = fx | 0, tx = fx - x0, x1 = Math.min(w - 1, x0 + 1);
-      const p = (bg[y0 * w + x0] * (1 - tx) + bg[y0 * w + x1] * tx) * (1 - ty) + (bg[y1 * w + x0] * (1 - tx) + bg[y1 * w + x1] * tx) * ty;
-      const i = y * c.width + q;
-      d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = p < 40 ? g[i] : Math.min(255, g[i] * 245 / p);
-    }
-  }
-  x.putImageData(img, 0, 0);
-  return c;
 }
 async function pieces(n) {
   const v = (await pdf.getPage(n)).getViewport({scale: 1});
-  const spread = v.width > v.height * 1.15;                  // livre ouvert : deux pages par scan
-  const c = await draw(n, spread ? 3200 : 1700);
-  if (!spread) return [flatten(c)];
-  const g = quiet(c, 'x', .45, .55);
-  return [[g, c.width - g], [0, g]].map(([x, w]) => {         // page de droite d'abord
-    const o = document.createElement('canvas');
-    o.width = w; o.height = c.height;
-    o.getContext('2d').drawImage(c, x, 0, w, c.height, 0, 0, w, c.height);
-    return flatten(o);
-  });
+  const spread = v.width > v.height * 1.15, cut = spread || doc.cols;
+  const c = await draw(n, spread ? 3400 : 1700, true), x = c.getContext('2d');
+  const g = cut ? gutter(c) : 0, out = [];
+  for (const [a, w] of cut ? [[g, c.width - g], [0, g]] : [[0, c.width]]) {      // côté droit d'abord
+    const d = x.getImageData(a, 0, w, c.height).data, o = new Uint8Array(w * c.height);
+    for (let i = 0; i < o.length; i++) o[i] = (d[4 * i] * 299 + d[4 * i + 1] * 587 + d[4 * i + 2] * 114) / 1000;
+    out.push({g: o.buffer, W: w, H: c.height, a: a / c.width, k: w / c.width});
+  }
+  return out;
 }
 
-/* ---------- Lecture par Tesseract, dans ce navigateur ---------- */
-let pool = [], poolKind = '';
-const prep = k => { if (run) $('count').textContent = 'Préparation du lecteur… ' + Math.round(100 * k) + ' %'; };
-const SPECIAL = 'ara-Scheherazade';
-// Cache de tesseract.js (idb-keyval) : on y range le modèle nous-mêmes, pour avoir la progression et une vraie erreur réseau
-const kv = (mode, fn) => new Promise(res => {
-  try {
-    const r = indexedDB.open('keyval-store', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('keyval');
-    r.onerror = r.onblocked = () => res(null);
-    r.onsuccess = () => {
-      try {
-        const t = r.result.transaction('keyval', mode), q = fn(t.objectStore('keyval'));
-        t.oncomplete = () => { r.result.close(); res(q.result); };
-        t.onerror = t.onabort = () => { r.result.close(); res(null); };
-      } catch { r.result.close(); res(null); }
-    };
-  } catch { res(null); }
-});
-async function hasModel() {                   // false si injoignable : on prend alors le modèle local
-  const key = './' + SPECIAL + '.traineddata', size = 9225090;
-  if (await kv('readonly', s => s.count(key))) return true;
-  try {
-    const ctl = new AbortController();
-    let idle = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(MODEL + '/' + SPECIAL + '.traineddata', {signal: ctl.signal});
+/* ---------- Les lecteurs : le modèle tourne dans des tâches de fond de ce navigateur ---------- */
+let pool = [], files = null;
+async function assets() {
+  if (files) return files;
+  const total = 6776523, got = [0, 0];
+  const grab = async (u, i) => {
+    const r = await fetch(HERE + 'modele/' + u);
     if (!r.ok) throw 0;
-    const buf = new Uint8Array(size), rd = r.body.getReader();
-    let at = 0;
-    for (let c; !(c = await rd.read()).done;) {
-      clearTimeout(idle); idle = setTimeout(() => ctl.abort(), 20000);
-      buf.set(c.value, at); at += c.value.length; prep(at / size);
-    }
-    clearTimeout(idle);
-    if (at !== size) throw 0;
-    await kv('readwrite', s => s.put(buf, key));
-    return true;
-  } catch { return false; }
+    const rd = r.body.getReader(), ch = [];
+    for (let c; !(c = await rd.read()).done;) { ch.push(c.value); got[i] += c.value.length; if (run) { run.prep = 'Préparation du lecteur… ' + Math.min(99, Math.round(100 * (got[0] + got[1]) / total)) + ' %'; progress(); } }
+    return new Blob(ch).arrayBuffer();
+  };
+  const [model, words, codes] = await Promise.all([grab('livres.onnx', 0), grab('mots.bin', 1), fetch(HERE + 'modele/signes.json').then(r => r.json())]);
+  return files = {model, words, codes};
 }
-async function engine(voy, count) {
-  const kind = voy ? 'voy' : 'nu';
-  if (poolKind !== kind) { pool.forEach(w => w.terminate()); pool = []; poolKind = kind; }
+const spawn = f => new Promise((ok, no) => {
+  const w = new Worker(HERE + 'lecteur-worker.js');
+  w.onerror = no;
+  w.onmessage = e => { if (e.data.type === 'ready') ok(w); else no(e.data); };
+  w.postMessage({type: 'start', model: f.model, words: f.words, codes: f.codes});
+});
+async function engine(count, job) {
   if (pool.length >= count) return pool.slice(0, count);
-  prep(0);
-  const special = !voy && await hasModel();
-  const make = () => new Promise((ok, no) => {
-    Tesseract.createWorker(special ? SPECIAL : 'ara', 1, {
-      workerPath: HERE + 'vendor/worker.min.js', corePath: HERE + 'vendor', workerBlobURL: false,
-      langPath: special ? MODEL : HERE + 'lang', gzip: !special, errorHandler: no
-    }).then(async w => { await w.setParameters({tessedit_pageseg_mode: voy ? '6' : '3', user_defined_dpi: '200'}); ok(w); }).catch(no);
-  });
-  while (pool.length < count) pool.push(await make());
+  const f = await assets();
+  while (pool.length < count && run === job) pool.push(await spawn(f));
   return pool.slice(0, count);
 }
-const clean = t => t.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\u06d4/g, '.')
-  .split('\n').map(l => l.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-
+function halt() {                                     // arrêt immédiat
+  run = null;
+  pool.forEach(w => w.terminate());
+  pool = [];
+  for (const p of Object.values(doc.pages)) if (p.s === 'run') Object.assign(p, p.old || {s: '', text: '', note: ''}, {old: undefined});
+  keep(); status();
+}
 async function readPage(n, job, w) {
-  const d = doc, p = page(n), before = {...p};
-  Object.assign(p, {s: 'run', text: '', note: ''});
+  const p = page(n), old = p.s === 'done' ? {s: p.s, text: p.text, note: p.note} : undefined;
+  Object.assign(p, {s: 'run', text: '', note: '', old});
   if (job.follow) show(n);
   status();
   try {
-    const out = [];
-    let sure = 100;
-    for (const c of await pieces(n)) {
-      if (job.stop) break;
-      const r = await w.recognize(c, {rotateAuto: true});
-      const t = clean(r.data.text);
-      if (t) { out.push(t); sure = Math.min(sure, r.data.confidence); }
-    }
-    if (job.stop) Object.assign(p, before.s === 'done' ? before : {s: '', text: '', note: ''});
-    else Object.assign(p, {s: 'done', text: out.join('\n\n'), note: !out.length ? 'Aucun texte trouvé sur cette page.' : sure < 70 ? 'Lecture peu sûre : compare bien avec le scan.' : ''});
+    const parts = await pieces(n);
+    if (run !== job) return;
+    const r = await new Promise((ok, no) => {
+      w.onerror = no;
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'line') { job.part.set(n, (m.part + m.n / m.of) / parts.length); progress(); }
+        else (m.type === 'done' ? ok : no)(m);
+      };
+      w.postMessage({type: 'page', id: n, parts}, parts.map(q => q.g));
+    });
+    if (run !== job) return;
+    // replace les mots douteux dans la page entière
+    const t = r.parts.map(([i, t]) => t.replace(/\u0001([^\u0003]*)\u0003/g, (_, b) => { const z = b.split(',').map(Number), {a, k} = parts[i]; return '\u0001' + [a + z[0] * k, z[1], a + z[2] * k, z[3]].map(v => v.toFixed(4)).join(',') + '\u0003'; })).join('\n\n');
+    Object.assign(p, {s: 'done', text: t, note: t ? '' : 'Aucun texte trouvé sur cette page.', old: undefined});
   } catch {
-    if (before.s === 'done') Object.assign(p, before);
-    else Object.assign(p, {s: 'error', text: '', note: 'Cette page n’a pas pu être lue.'});
+    if (run !== job) return;
+    Object.assign(p, old || {s: 'error', text: '', note: 'Cette page n’a pas pu être lue.'}, {old: undefined});
   }
-  if (doc === d) { keep(); status(); }
+  job.part.delete(n); job.made++;
+  keep(); status();
 }
 async function start(list, follow) {
   if (run || !list.length) return;
   say('');
-  const job = run = {follow, stop: false, ctl: {abort() { job.stop = true; }}};
+  const job = run = {follow, part: new Map(), made: 0, todo: list.length, t0: 0, prep: 'Préparation du lecteur…'};
   status();
+  let lock = null;
   try {
     const cores = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1, navigator.maxTouchPoints > 2 ? 2 : 4, list.length));
-    const ws = await engine(!!doc.voy, cores), q = [...list];
-    await Promise.all(ws.map(async w => { while (q.length && !job.stop) await readPage(q.shift(), job, w); }));
-  } catch { say('Le lecteur n’a pas pu démarrer. Vérifie ta connexion, puis recharge la page.'); }
-  run = null;
-  if (doc) status();
+    const ws = await engine(cores, job), q = [...list];
+    if (run !== job) return;
+    try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+    job.prep = ''; job.t0 = performance.now();
+    await Promise.all(ws.map(async w => { while (q.length && run === job) await readPage(q.shift(), job, w); }));
+  } catch { if (run === job) say('Le lecteur n’a pas pu démarrer. Vérifie ta connexion, puis recharge la page.'); }
+  lock?.release().catch(() => {});
+  if (run === job) { run = null; status(); }
 }
 $('go').onclick = () => start(range().filter(n => doc.pages[n]?.s !== 'done'), true);
 $('redo').onclick = () => start([cur], false);
-$('stop').onclick = () => { if (run) { run.ctl.abort(); $('count').textContent = 'Arrêt après la page en cours…'; } };
+$('stop').onclick = () => { if (run) halt(); };
 
 /* ---------- Export ---------- */
-const glue = t => t.split(/\n{2,}/).map(b => b.replace(/\n/g, ' ')).join('\n\n');
+const glue = t => t.split(/\n{2,}/).map(b => b.replace(/ *\n */g, ' ')).join('\n\n');
 const output = () => {
-  let t = doneList().map(n => ($('sep').checked ? '--- Page ' + n + ' ---\n\n' : '') + ($('join').checked ? glue : t => t)(doc.pages[n].text.trim())).join('\n\n') + '\n';
-  if ($('bare').checked) t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+  let t = doneList().map(n => ($('sep').checked ? '--- Page ' + n + ' ---\n\n' : '') + ($('join').checked ? glue : t => t)(plain(doc.pages[n].text).trim())).join('\n\n') + '\n';
+  if (!$('vow').checked) t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
   return t;
 };
 const tell = t => { $('out').textContent = t; };
+const left = () => { const d = doneList().reduce((a, n) => a + doubts(doc.pages[n].text), 0); return d ? ' Il reste ' + d + (d > 1 ? ' mots surlignés à vérifier.' : ' mot surligné à vérifier.') : ''; };
+const pagesN = () => { const n = doneList().length; return n + (n > 1 ? ' pages.' : ' page.'); };
 $('save').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([output()], {type: 'text/plain;charset=utf-8'}));
   a.download = doc.name.replace(/\.pdf$/i, '') + '.txt';
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  tell('Fichier .txt créé : ' + doneList().length + ' page(s).');
+  tell('Fichier .txt créé : ' + pagesN() + left());
 };
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(output()); tell('Texte copié : ' + doneList().length + ' page(s).'); }
+  try { await navigator.clipboard.writeText(output()); tell('Texte copié : ' + pagesN() + left()); }
   catch { tell('La copie a été bloquée. Utilise « Télécharger le .txt ».'); }
 };
+
+$('vow').onchange = () => { if (doc) text(); };
 
 /* ---------- Démarrage ---------- */
 (async () => {
